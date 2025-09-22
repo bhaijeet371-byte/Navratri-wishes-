@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Navratri</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Trebuchet MS', sans-serif;
+      background: linear-gradient(135deg, #ff512f, #dd2476);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      text-align: center;
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+    img {
+      margin-top: 15px;
+      max-width: 90%;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 2em;
+      margin: 20px 10px;
+      animation: glow 2s infinite alternate;
+      white-space: pre-line;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px #ffeb3b, 0 0 20px #ff5722; }
+      to { text-shadow: 0 0 20px #fff, 0 0 30px #f44336; }
+    }
+    input {
+      padding: 10px;
+      font-size: 1em;
+      border: 2px solid #fff;
+      border-radius: 8px;
+      outline: none;
+      margin-top: 15px;
+      text-align: center;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 1em;
+      border: 2px solid #fff;
+      border-radius: 25px;
+      background: #25D366;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    button img {
+      width: 22px;
+      height: 22px;
+    }
+    button:hover {
+      background: #1ebe5d;
+      transform: scale(1.05);
+    }
+    .link-box {
+      margin-top: 20px;
+      padding: 10px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      word-break: break-all;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      font-size: 0.9em;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fireworks"></canvas>
+
+  <img src="3_63300ba861970.gif" alt="Navratri GIF">
+
+  <h1 id="greeting">🌸 Happy Navratri 🌸</h1>
+
+  <div id="inputArea">
+    <input type="text" id="nameInput" placeholder="Apna naam likhiye">
+    <button onclick="generateLink()">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"> Share on WhatsApp
+    </button>
+  </div>
+
+  <div class="link-box" id="shareLink" style="display:none;"></div>
+
+  <footer>✨ शुभ नवरात्रि ✨</footer>
+
+  <script>
+    // URL se query parameter read karo
+    const params = new URLSearchParams(window.location.search);
+    const sender = params.get("name");
+
+    if(sender){
+      document.getElementById("greeting").innerText = `🌸 Happy Navratri 🌸\nFrom: ${sender}`;
+      startFireworks();
+    }
+
+    function generateLink(){
+      const name = document.getElementById("nameInput").value.trim();
+      if(name){
+        const url = `${window.location.origin}${window.location.pathname}?name=${encodeURIComponent(name)}`;
+        
+        // Show link on screen also
+        document.getElementById("shareLink").style.display = "block";
+        document.getElementById("shareLink").innerHTML = 
+          `<p>👇 Ye link share kare 👇</p><a href="${url}" target="_blank">${url}</a>`;
+
+        // WhatsApp direct share link
+        const whatsappURL = `https://wa.me/?text=${encodeURIComponent("🌸 Happy Navratri 🌸\nFrom: "+name+"\n"+url)}`;
+        window.open(whatsappURL, "_blank");
+
+        // Mobile native share dialog bhi
+        if(navigator.share){
+          navigator.share({
+            title: "Happy Navratri",
+            text: `🌸 Happy Navratri 🌸\nFrom: ${name}`,
+            url: url
+          }).catch(err => console.log("Share cancelled", err));
+        }
+
+      } else {
+        alert("Kripya apna naam likhiye!");
+      }
+    }
+
+    // Fireworks animation (3x more)
+    function startFireworks(){
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d");
+      let particles = [];
+      resizeCanvas();
+
+      function resizeCanvas(){
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      function random(min,max){ return Math.random()*(max-min)+min; }
+
+      function createFirework(){
+        let x = random(100, canvas.width-100);
+        let y = random(50, canvas.height/2);
+        let count = 240; // 3x more particles
+        for(let i=0;i<count;i++){
+          let angle = (Math.PI*2*i)/count;
+          particles.push({
+            x, y,
+            speed: random(2,6),
+            angle,
+            alpha: 1,
+            decay: random(0.01,0.02),
+            color: `hsl(${Math.floor(random(0,360))},100%,60%)`
+          });
+        }
+      }
+
+      function animate(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        particles.forEach((p,i)=>{
+          p.x += Math.cos(p.angle)*p.speed;
+          p.y += Math.sin(p.angle)*p.speed;
+          p.alpha -= p.decay;
+          if(p.alpha<=0) particles.splice(i,1);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,2,0,Math.PI*2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+
+      setInterval(createFirework, 800); // More frequent fireworks
+      animate();
+    }
+  </script>
+</body>
+</html>
+<script async="async" data-cfasync="false" src="//pl27696877.revenuecpmgate.com/006f38a4ba75de9bc88207030be2eb53/invoke.js"></script>
+<div id="container-006f38a4ba75de9bc88207030be2eb53"></div>
